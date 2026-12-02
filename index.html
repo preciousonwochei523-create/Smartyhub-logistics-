@@ -74,10 +74,28 @@ async function refresh(first){
  S.riders=(q[1].data||[]).map(function(r){return{id:r.id,uid:r.user_id,name:r.name,phone:r.phone,fleet:r.fleet_id,on:r.online,zones:r.zones||[],approved:r.approved!==false,cats:(r.categories||[]).map(function(c){return CMAP[c]})}});
  if(S.role==="rider"){var me=S.riders.find(function(r){return r.uid===s.user.id});S.me=me&&me.id;var b=(await sb.rpc("rider_my_bank")).data;if(me&&b&&b[0])me.bank={code:b[0].bank_code,bank:b[0].bank_name,no:b[0].account_number,name:b[0].account_name}}
  else S.me=S.fleets[0]&&S.fleets[0].id;
+ if(S.role==="rider"){sndBar();updateRing(rd(S.me)&&rd(S.me).on?S.orders.filter(function(o){return o.st==="open"&&!o.rider}).map(function(o){return o.id}):[])}
  if(first)return;
  var fresh=S.orders.filter(function(o){return o.st==="open"&&!o.rider&&old.indexOf(o.id)<0}).length;
  var ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
- if(fresh&&S.role==="rider"&&rd(S.me)&&rd(S.me).on){if(navigator.vibrate)navigator.vibrate([200,100,200]);toast("New order request")}else R()}
+ if(fresh&&S.role==="rider"&&rd(S.me)&&rd(S.me).on){toast("New order request")}else R()}
+
+/* areas are "LGA — area": show them grouped by LGA with a select-all chip per LGA */
+function zchips(sel,all){var g={},order=[];all.forEach(function(z){var k=z.split(" — ")[0];if(!g[k]){g[k]=[];order.push(k)}g[k].push(z)});
+ return order.map(function(k){var zs=g[k],on=zs.every(function(z){return sel.indexOf(z)>-1});
+  return '<div style="margin:8px 0"><button class="chip '+(on?"a":"")+'" style="font-weight:700" onclick="tzg(\''+k.replace(/'/g,"\\'")+'\')">'+k+(on?" ✓":"")+'</button><div class="chips" style="margin-top:6px">'+zs.map(function(z){return '<button class="chip '+(sel.indexOf(z)>-1?"a":"")+'" onclick="tz(\''+z.replace(/'/g,"\\'")+'\')">'+(z.split(" — ").slice(1).join(" — ")||z)+'</button>'}).join("")+'</div></div>'}).join("")}
+function tzg(k){var r=rd(S.me),zs=S.zones.filter(function(z){return z.split(" — ")[0]===k}),on=zs.every(function(z){return r.zones.indexOf(z)>-1});zs.forEach(function(z){var i=r.zones.indexOf(z);if(on){if(i>-1)r.zones.splice(i,1)}else if(i<0)r.zones.push(z)});setPrefs()}
+/* new-order alert: loud repeating sound until the request is taken, vibration, screen stays on */
+var AU=null,UNL=false,RING=null,WL=null;
+function lockScreen(){try{if("wakeLock" in navigator&&!WL)navigator.wakeLock.request("screen").then(function(l){WL=l;l.addEventListener("release",function(){WL=null})}).catch(function(){})}catch(e){}}
+function unlockAudio(){try{if(!AU)AU=new (window.AudioContext||window.webkitAudioContext)();if(AU.state==="suspended")AU.resume();UNL=true;var o=AU.createOscillator(),g=AU.createGain();g.gain.value=.0001;o.connect(g);g.connect(AU.destination);o.start();o.stop(AU.currentTime+.05)}catch(e){}
+ lockScreen();var b=document.getElementById("sndbar");if(b)b.remove()}
+function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+ try{if(!AU)return;if(AU.state==="suspended")AU.resume();[0,.35,.7].forEach(function(t,i){var o=AU.createOscillator(),g=AU.createGain(),n=AU.currentTime+t;o.type="square";o.frequency.value=i===1?1175:880;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.6,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g);g.connect(AU.destination);o.start(n);o.stop(n+.32)})}catch(e){}}
+function updateRing(refs){if(refs.length&&!RING){beep();RING=setInterval(beep,8000)}if(!refs.length&&RING){clearInterval(RING);RING=null}}
+function sndBar(){if(UNL||document.getElementById("sndbar"))return;var b=document.createElement("button");b.id="sndbar";b.type="button";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#f59e0b;color:#1a1200;font-weight:700;padding:14px 16px;border:0;text-align:center";b.textContent="🔔 Tap here to turn on the new-order sound and keep the screen awake";document.body.appendChild(b)}
+document.addEventListener("pointerdown",function(){if(!UNL)unlockAudio()},{passive:true});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)lockScreen()});
 var ch=null;
 function listen(){if(ch)return;var fire=function(){clearTimeout(window._t);window._t=setTimeout(function(){refresh()},400)};ch=sb.channel("d").on("postgres_changes",{event:"*",schema:"public",table:"deliveries"},fire).on("postgres_changes",{event:"*",schema:"public",table:"open_orders"},fire).subscribe();setInterval(function(){if(S.role)refresh()},20000)}
 function N(n){return "₦"+Math.round(n).toLocaleString("en-NG")}
@@ -141,7 +159,7 @@ if(S.tab==="home"){h=mapTop(r)+'<div class="sheet"><button class="go '+(r.on?"on
 if(S.tab==="feed")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Requests ('+feed.length+')</h2>'+(r.on?list(feed,"accept","No orders match your zones and categories."):'<div class="empty">Go online to see requests.</div>')+'</div>';
 if(S.tab==="active")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Active deliveries</h2>'+list(act,"active","No active deliveries.")+'</div>';
 if(S.tab==="earn")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Earnings</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div><b>'+N(g)+'</b><span class="sub">Gross</span></div><div><b>'+N(g*(1-f.comm/100))+'</b><span class="sub">Net after '+f.comm+'% commission</span></div></div>'+list(dn,"info","No completed deliveries yet.")+'</div>';
-if(S.tab==="me")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>'+r.name+'</h2><div class="sub" style="margin-bottom:14px">'+r.phone+' · '+f.name+'</div><h3>Payout account</h3>'+bankForm(r.bank)+'<button class="btn" onclick="saveBank()">Save payout account</button><h3 style="margin-top:16px">Zones</h3><p class="sub">Leave all off to see every zone.</p>'+chips(r.zones,S.zones,"tz")+'<h3>Categories</h3>'+chips(r.cats,f.cats,"tc",function(k){return CAT[k].n})+'<button class="btn s" onclick="out()">Log out</button></div>';
+if(S.tab==="me")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>'+r.name+'</h2><div class="sub" style="margin-bottom:14px">'+r.phone+' · '+f.name+'</div><h3>Payout account</h3>'+bankForm(r.bank)+'<button class="btn" onclick="saveBank()">Save payout account</button><h3 style="margin-top:16px">Zones</h3><p class="sub">Leave all off to see every zone.</p>'+zchips(r.zones,S.zones)+'<h3>Categories</h3>'+chips(r.cats,f.cats,"tc",function(k){return CAT[k].n})+'<button class="btn s" onclick="out()">Log out</button></div>';
 return h}
 function fview(){var f=fl(S.me),h="",pool=S.orders.filter(function(o){return o.st==="open"&&!o.fleet&&elig(o,f.id)}),mine=S.orders.filter(function(o){return o.fleet===f.id}),un=mine.filter(function(o){return o.st==="open"&&!o.rider}),rs=S.riders.filter(function(r){return r.fleet===f.id});
 var b='<div class="sheet" style="margin-top:0;border-radius:0">';
