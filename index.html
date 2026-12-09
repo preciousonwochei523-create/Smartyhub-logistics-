@@ -39,6 +39,18 @@ nav button{flex:1;padding:9px 2px;font-size:11px;font-weight:600;color:var(--mut
 .login{padding:24px 18px 36px;min-height:100vh;background:radial-gradient(120% 38% at 50% 0,rgba(123,13,253,.3),transparent 70%)}.brand{display:flex;gap:12px;align-items:center;margin-bottom:28px}.brand img{height:46px}.brand b{display:block;font-size:17px}h1{font-size:28px;margin-bottom:4px}.lead{margin-bottom:8px}label.sub{display:block;margin-top:8px}.pw{position:relative}.pw input{padding-right:50px}.eye{position:absolute;right:6px;top:12px;padding:8px;color:var(--mut)}.btn.grad{background:linear-gradient(135deg,var(--pri),var(--mid))}.or{display:flex;align-items:center;gap:12px;color:var(--mut);margin:16px 0}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--br)}.btn.g{background:#fff;color:#1f1f1f;display:flex;gap:10px;justify-content:center;align-items:center;border:1px solid var(--br)}.demo{margin-top:26px}.demo h3{display:flex;gap:8px;align-items:center}.demo svg{color:var(--pri)}.dr{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:14px;margin-top:10px}.use{background:var(--pri);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;display:flex;gap:6px;align-items:center}.empty{text-align:center;color:var(--mut);padding:30px 8px}
 .cred{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:10px}pre{background:#150a2b;color:#d9c5ff;padding:12px;border-radius:12px;font-size:12px;overflow-x:auto}
 @media (prefers-reduced-motion:no-preference){.o{animation:in .25s ease-out}@keyframes in{from{transform:translateY(8px);opacity:0}}}
+.zq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.zq input{flex:1 1 180px;padding:12px;border:1px solid var(--br);border-radius:12px;background:var(--bg);color:var(--tx)}
+.zqa{display:flex;gap:6px}.zqa button{padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:700;font-size:13px}
+.zp{border:1px solid var(--br);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.lga{border-bottom:1px solid var(--br)}.lga:last-child{border:0}
+.lga summary{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;list-style:none;min-height:50px}.lga summary::-webkit-details-marker{display:none}
+.lga summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:.15s;flex:none}
+.lga[open] summary::before{transform:rotate(45deg)}
+.ln{font-weight:700;flex:1}.lc{color:var(--mut);font-size:13px}.la{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);padding:6px 4px}
+.za{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px}
+.zc{position:relative;cursor:pointer}.zc input{position:absolute;opacity:0;pointer-events:none}
+.zc span{display:inline-block;padding:9px 14px;border-radius:99px;font-size:14px;font-weight:600;background:var(--bg)}
+.zc input:checked+span{background:var(--pri);color:#fff}
 </style></head><body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -80,11 +92,15 @@ async function refresh(first){
  var ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
  if(fresh&&S.role==="rider"&&rd(S.me)&&rd(S.me).on){toast("New order request")}else R()}
 
-/* areas are "LGA — area": show them grouped by LGA with a select-all chip per LGA */
-function zchips(sel,all){var g={},order=[];all.forEach(function(z){var k=z.split(" — ")[0];if(!g[k]){g[k]=[];order.push(k)}g[k].push(z)});
- return order.map(function(k){var zs=g[k],on=zs.every(function(z){return sel.indexOf(z)>-1});
-  return '<div style="margin:8px 0"><button class="chip '+(on?"a":"")+'" style="font-weight:700" onclick="tzg(\''+k.replace(/'/g,"\\'")+'\')">'+k+(on?" ✓":"")+'</button><div class="chips" style="margin-top:6px">'+zs.map(function(z){return '<button class="chip '+(sel.indexOf(z)>-1?"a":"")+'" onclick="tz(\''+z.replace(/'/g,"\\'")+'\')">'+(z.split(" — ").slice(1).join(" — ")||z)+'</button>'}).join("")+'</div></div>'}).join("")}
-function tzg(k){var r=rd(S.me),zs=S.zones.filter(function(z){return z.split(" — ")[0]===k}),on=zs.every(function(z){return r.zones.indexOf(z)>-1});zs.forEach(function(z){var i=r.zones.indexOf(z);if(on){if(i>-1)r.zones.splice(i,1)}else if(i<0)r.zones.push(z)});setPrefs()}
+/* delivery areas are "LGA — area": grouped by LGA, searchable, with one Save button */
+function zacc(sel,all){var g={},order=[],S0=sel||[];all.forEach(function(z){var k=z.split(" — ")[0];if(!g[k]){g[k]=[];order.push(k)}g[k].push(z)});
+ return '<div class="zq"><input type="search" id="zq" placeholder="Search an area, e.g. Lekki" oninput="zsearch(this.value)" autocomplete="off"><div class="zqa"><button type="button" onclick="zall(1)">All Lagos</button><button type="button" onclick="zall(0)">Clear</button></div></div><div class="zp" id="zp">'+order.map(function(k){var zs=g[k],n=zs.filter(function(z){return S0.indexOf(z)>-1}).length;
+  return '<details class="lga"'+(n?' open':'')+'><summary><span class="ln">'+k+'</span><span class="lc">'+n+'/'+zs.length+'</span><label class="la" onclick="event.stopPropagation()"><input type="checkbox" data-lga onchange="zlga(this)"'+(n===zs.length?' checked':'')+'> All</label></summary><div class="za">'+zs.map(function(z){return '<label class="zc"><input type="checkbox" name="rz" value="'+z.replace(/"/g,"&quot;")+'" onchange="zcnt()"'+(S0.indexOf(z)>-1?' checked':'')+'><span>'+(z.split(" — ").slice(1).join(" — ")||z)+'</span></label>'}).join("")+'</div></details>'}).join("")+'</div><button class="btn" onclick="saveAreas()">Save delivery areas</button>'}
+function zcnt(){document.querySelectorAll("#zp .lga").forEach(function(l){var a=[].slice.call(l.querySelectorAll(".za input")),n=a.filter(function(i){return i.checked}).length;l.querySelector(".lc").textContent=n+"/"+a.length;l.querySelector("input[data-lga]").checked=n===a.length})}
+function zlga(el){el.closest(".lga").querySelectorAll(".za input").forEach(function(i){i.checked=el.checked});zcnt()}
+function zall(on){document.querySelectorAll("#zp .za input").forEach(function(i){i.checked=!!on});document.querySelectorAll("#zp .lga").forEach(function(l){l.open=!!on});zcnt()}
+function zsearch(v){var q=String(v||"").toLowerCase().trim();document.querySelectorAll("#zp .lga").forEach(function(l){var any=false,lg=l.querySelector(".ln").textContent.toLowerCase();l.querySelectorAll(".zc").forEach(function(c){var m=!q||c.textContent.toLowerCase().indexOf(q)>-1||lg.indexOf(q)>-1;c.style.display=m?"":"none";if(m)any=true});l.style.display=any?"":"none";if(q&&any)l.open=true})}
+function saveAreas(){var r=rd(S.me);r.zones=[].slice.call(document.querySelectorAll('input[name="rz"]:checked')).map(function(i){return i.value});setPrefs();toast("Delivery areas saved")}
 /* new-order alert: loud repeating sound until the request is taken, vibration, screen stays on */
 var AU=null,UNL=false,RING=null,WL=null;
 function lockScreen(){try{if("wakeLock" in navigator&&!WL)navigator.wakeLock.request("screen").then(function(l){WL=l;l.addEventListener("release",function(){WL=null})}).catch(function(){})}catch(e){}}
@@ -159,7 +175,7 @@ if(S.tab==="home"){h=mapTop(r)+'<div class="sheet"><button class="go '+(r.on?"on
 if(S.tab==="feed")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Requests ('+feed.length+')</h2>'+(r.on?list(feed,"accept","No orders match your zones and categories."):'<div class="empty">Go online to see requests.</div>')+'</div>';
 if(S.tab==="active")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Active deliveries</h2>'+list(act,"active","No active deliveries.")+'</div>';
 if(S.tab==="earn")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Earnings</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div><b>'+N(g)+'</b><span class="sub">Gross</span></div><div><b>'+N(g*(1-f.comm/100))+'</b><span class="sub">Net after '+f.comm+'% commission</span></div></div>'+list(dn,"info","No completed deliveries yet.")+'</div>';
-if(S.tab==="me")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>'+r.name+'</h2><div class="sub" style="margin-bottom:14px">'+r.phone+' · '+f.name+'</div><h3>Payout account</h3>'+bankForm(r.bank)+'<button class="btn" onclick="saveBank()">Save payout account</button><h3 style="margin-top:16px">Zones</h3><p class="sub">Leave all off to see every zone.</p>'+zchips(r.zones,S.zones)+'<h3>Categories</h3>'+chips(r.cats,f.cats,"tc",function(k){return CAT[k].n})+'<button class="btn s" onclick="out()">Log out</button></div>';
+if(S.tab==="me")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>'+r.name+'</h2><div class="sub" style="margin-bottom:14px">'+r.phone+' · '+f.name+'</div><h3>Payout account</h3>'+bankForm(r.bank)+'<button class="btn" onclick="saveBank()">Save payout account</button><h3 style="margin-top:16px">Delivery areas</h3><p class="sub">Pick the areas you ride in. Leave all off to see every area.</p>'+zacc(r.zones,S.zones)+'<h3>Categories</h3>'+chips(r.cats,f.cats,"tc",function(k){return CAT[k].n})+'<button class="btn s" onclick="out()">Log out</button></div>';
 return h}
 function fview(){var f=fl(S.me),h="",pool=S.orders.filter(function(o){return o.st==="open"&&!o.fleet&&elig(o,f.id)}),mine=S.orders.filter(function(o){return o.fleet===f.id}),un=mine.filter(function(o){return o.st==="open"&&!o.rider}),rs=S.riders.filter(function(r){return r.fleet===f.id});
 var b='<div class="sheet" style="margin-top:0;border-radius:0">';
