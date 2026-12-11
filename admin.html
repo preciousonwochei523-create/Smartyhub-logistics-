@@ -35,6 +35,7 @@ var CAT={food_supplement:"Food & Supplements",pharmacy:"Pharmacy",document_parce
 var PLAT=[["food_supplement","Food & Supplements",true],["pharmacy","Pharmacy / Healthcare",false],["document_parcel","Real Estate",false]];
 var IC={dl:'<path d="M1 3h13v13H1zM14 8h5l3 3v5h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',rd:'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-3 6 3 5.5M5.5 17.5 9 12h8l1.5 5.5"/>',fl:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',pay:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>',com:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',rep:'<path d="M3 3v18h18M7 14l4-4 3 3 5-6"/>',pl:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>'};
 function ic(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'}
+var CLEAN_FROM="2026-12-10T00:00:00+01:00";
 var S={ok:false,tab:"home",flt:"all",q:"",rf:"",toast:"",nav:false,d:[],f:[],r:[],b:[],ob:[]};
 var TABS=[["home","Home","home"],["deliveries","Deliveries","dl"],["riders","Riders","rd"],["fleets","Companies","fl"],["payouts","Payouts","pay"],["commission","Commission","com"],["reports","Reports","rep"],["platforms","Platforms","pl"]];
 function N(n){return "₦"+Math.round(+n||0).toLocaleString("en-NG")}
@@ -59,7 +60,7 @@ async function boot(){
  if(!p||p.role!=="admin"){await sb.auth.signOut();S.ok=false;R();return toast("This login is not an admin")}
  S.ok=true;await load();R();listen()}
 async function load(){
- var q=await Promise.all([sb.from("deliveries").select("*").order("created_at",{ascending:false}).limit(500),sb.from("fleets").select("*").order("name"),sb.from("riders").select("*"),sb.from("rider_bank").select("*"),sb.from("fleet_bank").select("*"),sb.from("businesses").select("id,code,name,active,webhook_url"),sb.from("webhook_outbox").select("id,event,attempts,last_error").is("sent_at",null)]);
+ var q=await Promise.all([sb.from("deliveries").select("*").gte("created_at",CLEAN_FROM).order("created_at",{ascending:false}).limit(500),sb.from("fleets").select("*").order("name"),sb.from("riders").select("*"),sb.from("rider_bank").select("*"),sb.from("fleet_bank").select("*"),sb.from("businesses").select("id,code,name,active,webhook_url"),sb.from("webhook_outbox").select("id,event,attempts,last_error").is("sent_at",null)]);
  var rb={},fb={};(q[3].data||[]).forEach(function(x){rb[x.rider_id]=x});(q[4].data||[]).forEach(function(x){fb[x.fleet_id]=x});
  S.d=q[0].data||[];S.f=(q[1].data||[]).map(function(f){var b=fb[f.id]||{};return Object.assign({},f,{bank_name:b.bank_name,account_number:b.account_number,account_name:b.account_name})});S.r=(q[2].data||[]).map(function(r){var b=rb[r.id]||{};return Object.assign({},r,{bank_name:b.bank_name,account_number:b.account_number,account_name:b.account_name})});S.b=q[5].data||[];S.ob=q[6].data||[]}
 var ch=null;
