@@ -71,7 +71,7 @@ async function boot(){
  var ses=(await sb.auth.getSession()).data.session;
  if(!ses){S.role=null;S.ready=true;return R()}
  var p=(await sb.from("profiles").select("*").eq("user_id",ses.user.id).maybeSingle()).data;
- if(!p||p.role==="admin"){await sb.auth.signOut();S.role=null;S.ready=true;R();return toast(p?"Admins sign in at admin.html":"This account has no access yet")}
+ if(!p||p.role==="admin"){await sb.auth.signOut();S.role=null;S.ready=true;R();return toast("Wrong login details")}
  S.role=p.role==="rider"?"rider":"fleet";
  var f=(await sb.from("fleets").select("*").eq("id",p.fleet_id)).data||[];
  S.fleets=f.map(function(x){return{id:x.id,name:x.name,comm:+x.commission_pct,cats:(x.categories||[]).map(function(c){return CMAP[c]})}});
@@ -130,9 +130,12 @@ async function fnErr(x,d){var m=d;try{m=(await x.error.context.json()).error||d}
 async function login(){
  if(!sb)return toast("App not configured yet. Add your key in config.js");
  var pin=$("pin");
- if(S.lr==="fleet"){var em=$("em");if(!em||!pin)return toast("Enter your email and password");var x=await sb.auth.signInWithPassword({email:em,password:pin});if(x.error)return toast("Wrong email or password");return boot()}
+ if(S.lr==="fleet"){var em=$("em");if(!em||!pin)return toast("Enter your email and password");if(S.mode==="up"){var cn=$("cn"),cph=$("cph");if(!cn||cn.length<2||!/^\S+@\S+\.\S+$/.test(em)||cph.replace(/\D/g,"").length<10||pin.length<8)return toast("Fill every field. Password needs at least 8 characters");
+  var cz=await sb.functions.invoke("create-company",{body:{name:cn,email:em,phone:cph,password:pin}});if(cz.error)return toast(await fnErr(cz,"Could not register the company"));
+  var cw=await sb.auth.signInWithPassword({email:em,password:pin});if(cw.error)return toast("Registered. Please log in.");return boot()}
+ var x=await sb.auth.signInWithPassword({email:em,password:pin});if(x.error)return toast("Wrong login details");return boot()}
  var p=$("p");
- if(S.mode==="in"){if(!p||!pin)return toast("Enter your phone number and PIN");var y=await sb.auth.signInWithPassword({email:mail(p),password:pin});if(y.error)return toast("Wrong phone number or PIN");return boot()}
+ if(S.mode==="in"){if(!p||!pin)return toast("Enter your phone number and PIN");var y=await sb.auth.signInWithPassword({email:mail(p),password:pin});if(y.error)return toast("Wrong login details");return boot()}
  var n=$("n");if(!n||p.replace(/\D/g,"").length<10||!/^\d{6}$/.test(pin))return toast("Fill every field. PIN is 6 digits");var bk=readBank();if(!bk)return;
  var z=await sb.functions.invoke("create-rider",{body:{self:true,name:n,phone:p,pin:pin,bank:bk}});
  if(z.error)return toast(await fnErr(z,"Could not register"));
@@ -191,11 +194,11 @@ if(!S.ready){a.innerHTML='<div class="login"><p class="sub">Loading…</p></div>
 if(S.role==="rider"&&rd(S.me)&&rd(S.me).approved===false){a.innerHTML='<div class="login"><h2>Waiting for approval</h2><p class="sub">Your account is registered. SmartyHub will approve it shortly. Log in again later.</p><button class="btn s" onclick="out()">Log out</button></div>';return}
 if(S.role==="rider"&&!rd(S.me)){a.innerHTML='<div class="login"><h2>Rider profile not found</h2><p class="sub">Ask your company to check your account.</p><button class="btn s" onclick="out()">Log out</button></div>';return}
 if(!S.role){var r=S.lr,f=S.mode==="in",fm=r==="fleet";
-h='<div class="login"><div class="brand"><img src="assets/hex-t.png" alt=""><div><b>SmartyHub Logistics</b><span class="sub">Deliver more, on your terms.</span></div></div><h1>Welcome back</h1><p class="sub lead">Log in to continue to your dashboard.</p><div class="seg">'+[["rider","Rider","bike"],["fleet","Company","truck"]].map(function(k){return '<button class="'+(r===k[0]?"a":"")+'" onclick="S.lr=\''+k[0]+'\';R()">'+ic(k[2],18)+k[1]+'</button>'}).join("")+'</div>';
+h='<div class="login"><div class="brand"><img src="assets/hex-t.png" alt=""><div><b>SmartyHub Logistics</b><span class="sub">Deliver more, on your terms.</span></div></div><h1>'+(f?"Welcome back":(fm?"Register your company":"Join as a rider"))+'</h1><p class="sub lead">'+(f?"Log in to continue to your dashboard.":(fm?"Create your company account to add riders and receive payouts.":"Create your rider account to start taking deliveries."))+'</p><div class="seg">'+[["rider","Rider","bike"],["fleet","Company","truck"]].map(function(k){return '<button class="'+(r===k[0]?"a":"")+'" onclick="S.lr=\''+k[0]+'\';S.mode=\'in\';R()">'+ic(k[2],18)+k[1]+'</button>'}).join("")+'</div>';
 if(!fm){if(!f)h+='<label class="sub" for="n">Full name</label><input id="n" placeholder="e.g. Tunde Ade" autocomplete="name">';h+='<label class="sub" for="p">Phone number</label><input id="p" type="tel" placeholder="08012345678" autocomplete="tel">'+(!f?'<h3 style="margin-top:14px">Payout account</h3><p class="sub">Where your delivery pay is sent.</p>'+bankForm():"")}
-else h+='<label class="sub" for="em">Company email</label><input id="em" type="email" autocomplete="email" placeholder="dispatch@company.com">';
-h+='<label class="sub" for="pin">'+(fm?"Password":"6-digit PIN")+'</label><div class="pw"><input id="pin" type="password" '+(fm?'autocomplete="current-password"':'inputmode="numeric" maxlength="6"')+' placeholder="'+(fm?"Password":"6-digit PIN")+'"><button type="button" class="eye" aria-label="Show or hide PIN" onclick="var i=document.getElementById(\'pin\');i.type=i.type===\'password\'?\'text\':\'password\'">'+ic("eye",20)+'</button></div><button class="btn grad" onclick="login()">'+(!fm&&!f?"Register as independent rider":"Log in")+'</button>';
-if(!fm)h+='<button class="btn s" onclick="S.mode=\''+(f?"up":"in")+'\';R()">'+(f?"New rider? Register":"Have an account? Log in")+'</button>';
+else h+=(!f?'<label class="sub" for="cn">Company name</label><input id="cn" placeholder="e.g. Swift Riders Ltd" autocomplete="organization"><label class="sub" for="cph">Company phone</label><input id="cph" type="tel" placeholder="08012345678" autocomplete="tel">':"")+'<label class="sub" for="em">Company email</label><input id="em" type="email" autocomplete="email" placeholder="dispatch@company.com">';
+h+='<label class="sub" for="pin">'+(fm?"Password":"6-digit PIN")+'</label><div class="pw"><input id="pin" type="password" '+(fm?'autocomplete="'+(f?"current":"new")+'-password"':'inputmode="numeric" maxlength="6"')+' placeholder="'+(fm?"Password":"6-digit PIN")+'"><button type="button" class="eye" aria-label="Show or hide PIN" onclick="var i=document.getElementById(\'pin\');i.type=i.type===\'password\'?\'text\':\'password\'">'+ic("eye",20)+'</button></div><button class="btn grad" onclick="login()">'+(!f?(fm?"Register company":"Register as independent rider"):"Log in")+'</button>';
+h+='<button class="btn s" onclick="S.mode=\''+(f?"up":"in")+'\';R()">'+(f?(fm?"New company? Register":"New rider? Register"):"Have an account? Log in")+'</button>';
 h+='</div>';
 a.innerHTML=h+(S.toast?'<div class="toast">'+S.toast+'</div>':"");return}
 if(S.role==="rider"){var rr=rd(S.me),n=feedOf(rr).length,ac=S.orders.filter(function(o){return o.rider===rr.id&&(o.st==="assigned"||o.st==="picked")}).length;T=[["home","home","Home",0],["feed","inbox","Requests",rr.on?n:0],["active","bike","Active",ac],["earn","wallet","Earnings",0],["me","user","Profile",0]];body=rview()}
