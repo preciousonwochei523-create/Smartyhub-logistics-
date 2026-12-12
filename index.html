@@ -7,6 +7,7 @@
 <title>SmartyHub Logistics | Fast, reliable delivery across Lagos</title>
 <meta name="description" content="SmartyHub Logistics delivers food, pharmacy orders and parcels across Lagos. Logistics companies and riders earn with every delivery.">
 <meta name="theme-color" content="#7b0dfd">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -23,14 +24,14 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 9
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.2px}
 .logo .lg{width:38px;height:38px;border-radius:10px;object-fit:cover;display:block}
 .logo svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-nav.links{display:flex;gap:26px;font-weight:600;font-size:15px;color:var(--mut)}
+nav.links{display:none;font-weight:600;font-size:15px;color:var(--mut)}
 nav.links a:hover{color:var(--pri)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 20px;font-weight:700;font-size:15px;border:2px solid transparent;cursor:pointer;transition:.15s}
 .btn.p{background:var(--pri);color:#fff}.btn.p:hover{background:var(--pri2)}
 .btn.o{border-color:var(--line);background:transparent;color:var(--ink)}.btn.o:hover{border-color:var(--pri);color:var(--pri)}
 .btn.w{background:#fff;color:var(--pri2)}
 .navr{display:flex;gap:10px;align-items:center}
-.burger{display:none;background:none;border:0;color:var(--ink);padding:8px}
+.burger{display:block;background:none;border:0;color:var(--ink);padding:8px}
 .burger svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .hero{background:radial-gradient(1200px 500px at 85% -10%,#9b4dff55,transparent),linear-gradient(160deg,#1a0536,#3d0a8f 60%,#7b0dfd);color:#fff;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:80px}
@@ -87,19 +88,18 @@ details p{color:var(--mut);margin-top:10px}
 .final p{color:#e2d4ff;max-width:560px;margin:12px auto 0}
 .final .cta{justify-content:center}
 footer{border-top:1px solid var(--line);padding:44px 0 30px;margin-top:76px;color:var(--mut);font-size:14px}
-.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.fg{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:30px}
 footer h4{color:var(--ink);font-size:14px;margin-bottom:10px}
 footer a{display:block;margin:6px 0}
 footer a:hover{color:var(--pri)}
 .copy{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+nav.links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:var(--bg);padding:18px 20px;border-bottom:1px solid var(--line);gap:16px}
 @media(max-width:900px){
- nav.links{display:none}.burger{display:block}
- nav.links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:var(--bg);padding:18px 20px;border-bottom:1px solid var(--line);gap:16px}
  .hero .wrap,.split{grid-template-columns:1fr}
  .g3,.g4,.stats{grid-template-columns:1fr 1fr}
  .fg{grid-template-columns:1fr 1fr}
  }
-@media(max-width:560px){.g3,.g4,.g2,.stats,.fg{grid-template-columns:1fr}.hero .wrap{padding-top:44px;padding-bottom:70px}section{padding:56px 0}.btn{width:100%}.navr .btn{width:auto;padding:9px 14px;font-size:14px;white-space:nowrap}.logo{font-size:15px;white-space:nowrap}.logo .lg{width:32px;height:32px}.navr .btn.p,.navr .btn.o{display:none}}
+@media(max-width:560px){.g3,.g4,.g2,.stats,.fg{grid-template-columns:1fr}.hero .wrap{padding-top:44px;padding-bottom:70px}section{padding:56px 0}.btn{width:100%}.navr .btn{width:auto;padding:9px 14px;font-size:14px;white-space:nowrap}.logo{font-size:15px;white-space:nowrap}.logo .lg{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -108,11 +108,9 @@ footer a:hover{color:var(--pri)}
   <div class="wrap nav">
     <a class="logo" href="#top"><img src="assets/icon-192.png" alt="" class="lg">SmartyHub Logistics</a>
     <nav class="links" id="links">
-      <a href="#services">Services</a><a href="#how">How it works</a><a href="#companies">For companies</a><a href="#riders">For riders</a><a href="#faq">FAQ</a>
+      <a href="#services">Services</a><a href="#how">How it works</a><a href="#companies">For companies</a><a href="#riders">For riders</a><a href="#faq">FAQ</a><a href="partner.html">Company login</a><a href="partner.html?register=1" style="color:var(--pri)">Register company</a>
     </nav>
     <div class="navr">
-      <a class="btn o" href="partner.html">Company login</a>
-      <a class="btn p" href="partner.html?register=1">Register company</a>
       <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
   </div>
@@ -122,29 +120,19 @@ footer a:hover{color:var(--pri)}
 <div class="hero">
   <div class="wrap">
     <div>
-      <img src="assets/icon-192.png" alt="SmartyHub Logistics" class="herologo"><br><span class="tag">Delivering across Lagos</span>
+      
       <h1>Fast, reliable delivery for Lagos businesses.</h1>
       <p class="lead">SmartyHub Logistics moves food, pharmacy orders and parcels across the city. Logistics companies manage their riders and earnings from one simple dashboard.</p>
       <div class="cta">
         <a class="btn w" href="partner.html?register=1">Register your company</a>
         <a class="btn o" href="partner.html">Company login</a>
       </div>
-      <div class="trust"><span>Live order tracking</span><span>Clear delivery fees</span><span>Paid to your company</span></div>
-    </div>
+          </div>
     <div class="card-demo" aria-hidden="true">
       <div class="dc"><div class="r"><b>₦1,000</b><span class="pill">Food &amp; Supplements</span></div><div class="s">Pickup: Egbe, Idimu &nbsp;→&nbsp; Drop-off: Ayobo-Ipaja</div><div class="bar"><i></i></div><div class="s">Heading to pickup</div></div>
       <div class="dc"><div class="r"><b>₦1,000</b><span class="pill">Pharmacy</span></div><div class="s">Pickup: Allen Avenue, Ikeja &nbsp;→&nbsp; Drop-off: Idimu</div></div>
       <div class="dc"><div class="r"><b>12 riders</b><span class="pill">Online now</span></div><div class="s">Your company dashboard shows every rider live</div></div>
     </div>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="stats">
-    <div class="stat"><b>Lagos-wide</b><span>Delivery coverage</span></div>
-    <div class="stat"><b>Live</b><span>Order feed for riders</span></div>
-    <div class="stat"><b>Same-day</b><span>Delivery on most orders</span></div>
-    <div class="stat"><b>Direct</b><span>Payouts to your account</span></div>
   </div>
 </div>
 
@@ -182,8 +170,7 @@ footer a:hover{color:var(--pri)}
         <li>Tap a rider to see daily, weekly and monthly deliveries and earnings.</li>
         <li>Receive all delivery fees in your company payout account.</li>
       </ul>
-      <div class="cta"><a class="btn p" href="partner.html?register=1">Register your company</a><a class="btn o" href="partner.html">Company login</a></div>
-    </div>
+      </div>
     <div class="panel">
       <h3>Company dashboard</h3>
       <p>Everything you need to manage deliveries and earnings.</p>
@@ -206,8 +193,8 @@ footer a:hover{color:var(--pri)}
       <div class="box"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></div><h3>Clear earnings</h3><p>Every delivery fee is recorded, so you always know what you have earned.</p></div>
     </div>
     <div class="center" style="margin-top:34px">
-      <a class="btn p" href="smartyhub-riders.apk" download>Download the Android app</a>
-      <p class="sub" style="font-size:14px;margin-top:14px">After downloading, open the file and allow the install when your phone asks.</p>
+      <a class="btn p" href="smartyhub-riders.apk" id="apk">Download the Android app</a>
+      <p class="sub" id="apkmsg" style="font-size:14px;margin-top:14px">After downloading, open the file and allow the install when your phone asks.</p>
     </div>
   </div>
 </section>
@@ -215,7 +202,6 @@ footer a:hover{color:var(--pri)}
 <section id="faq">
   <div class="wrap" style="max-width:780px">
     <div class="center"><h2>Questions</h2></div>
-    <details><summary>Can riders log in on this website?</summary><p>No. Riders use the SmartyHub Riders mobile app. This website is for logistics companies to register and log in to their dashboard.</p></details>
     <details><summary>Can a company use the app too?</summary><p>Yes. Companies can log in on the website or in the app with the same email and password.</p></details>
     <details><summary>How does my company get paid?</summary><p>Delivery fees for your riders' completed deliveries are paid to the company payout account you save in your dashboard. You settle with your riders directly.</p></details>
     <details><summary>How do I add riders?</summary><p>Log in, open Create rider, and enter the rider's name and phone number. The rider then signs in on the app with the details you give them.</p></details>
@@ -237,11 +223,14 @@ footer a:hover{color:var(--pri)}
     <div class="fg">
       <div><a class="logo" href="#top" style="margin-bottom:10px"><img src="assets/icon-192.png" alt="" class="lg">SmartyHub Logistics</a><p>Delivery across Lagos for food, pharmacy orders and parcels.</p></div>
       <div><h4>Company</h4><a href="partner.html">Company login</a><a href="partner.html?register=1">Register company</a></div>
-      <div><h4>Explore</h4><a href="#services">Services</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
       <div><h4>Contact</h4><a href="https://wa.me/2348066611017">WhatsApp: +234 806 661 1017</a><a href="mailto:support@smartyhuborganic.com">support@smartyhuborganic.com</a><span>Lagos, Nigeria</span></div>
     </div>
     <div class="copy"><span>© 2026 SmartyHub. All rights reserved.</span><span>Part of SmartyHub Organic</span></div>
   </div>
 </footer>
+<script>
+document.getElementById("apk").addEventListener("click",function(e){e.preventDefault();var m=document.getElementById("apkmsg"),a=this.href;
+ fetch(a,{method:"HEAD",cache:"no-store"}).then(function(r){if(r.ok){location.href=a}else throw 0}).catch(function(){m.innerHTML="The app file is not ready yet. Install it now instead: tap your browser menu (the three dots) and choose <b>Add to Home screen</b> or <b>Install app</b>.";m.style.color="var(--pri)"})});
+</script>
 </body>
 </html>
