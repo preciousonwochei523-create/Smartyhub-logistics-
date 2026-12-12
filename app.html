@@ -83,6 +83,7 @@ async function verifyBank(){var c=$("bk"),n=($("ba")||"").replace(/\D/g,""),nm=d
  if(!c||n.length!==10){bkStatus("");return}
  bkStatus("Checking your account…");var tk=++BKT;nm.readOnly=true;
  var z=await sb.functions.invoke("bank-verify",{body:{code:c,number:n}});if(tk!==BKT)return;
+ if(z.data&&z.data.test_mode){nm.readOnly=false;bkStatus("Test mode: Paystack cannot look up this account. Type the account name exactly as it is on your account. Live mode will check it automatically.","#e8590c");return}
  if(z.error||!z.data||!z.data.account_name){var em=z.error?await fnErr(z,""):"";
   if(/could not find/i.test(em)){bkStatus(em,"#e5484d");return}
   /* the check service is not reachable or not switched on yet: let the person type the name, Paystack checks it again at payout */
