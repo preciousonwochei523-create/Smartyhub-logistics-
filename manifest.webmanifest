@@ -1,13 +1,16 @@
 {
-  "name": "SmartyHub Logistics",
-  "short_name": "SH Logistics",
-  "start_url": "./",
-  "scope": "./",
+  "name": "SmartyHub Riders",
+  "short_name": "SmartyHub",
+  "description": "Take deliveries, follow the map and track your earnings.",
+  "id": "/app.html",
+  "start_url": "/app.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "background_color": "#0b0618",
   "theme_color": "#7b0dfd",
   "icons": [
     { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -82,6 +82,7 @@ var CMAP={food_supplement:"food",pharmacy:"med",document_parcel:"re"},CREV={food
 var CFG=window.SHL||{},sb=window.supabase&&CFG.key&&CFG.key.indexOf("PASTE")<0?supabase.createClient(CFG.url,CFG.key,{auth:{storageKey:"shl-app-auth"}}):null,ZONES=[];
 /* Riders sign in only inside the installed app. The public website is for companies. */
 var INAPP=(function(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true||String(document.referrer).indexOf("android-app://")===0}catch(e){return false}})();
+if(!INAPP){location.replace("partner.html"+location.search)}
 var S={per:"d",rid:null,nav:false,role:null,me:null,tab:"",lr:INAPP?"rider":"fleet",mode:"in",toast:"",skip:[],cred:null,ready:false,fleets:[],riders:[],orders:[],zones:[]};
 function mapD(d){return{id:d.id,ref:d.ref,cat:CMAP[d.category],zone:d.zone||"",from:(d.pickup_name?d.pickup_name+", ":"")+d.pickup_address,to:d.drop_address,fee:+d.fee||0,note:[d.note,d.cod_amount>0?"Collect "+N(d.cod_amount)+" cash":""].filter(Boolean).join(". "),pin:d.requires_code?"1":"",st:SMAP[d.status],fleet:d.fleet_id,rider:d.rider_id,dn:d.drop_name,dp:d.drop_phone,pp:d.pickup_phone,at:d.delivered_at||d.updated_at,cr:d.created_at}}
 function mapO(d){return{id:d.delivery_id,ref:d.ref,cat:CMAP[d.category],zone:d.zone||"",from:(d.pickup_name?d.pickup_name+", ":"")+d.pickup_address,to:"Area: "+(d.zone||"")+" (full address after you accept)",fee:+d.fee||0,note:[d.note,d.cod_amount>0?"Collect "+N(d.cod_amount)+" cash":""].filter(Boolean).join(". "),pin:d.requires_code?"1":"",st:"open",fleet:d.fleet_id,rider:null,pp:d.pickup_phone}}
@@ -304,6 +305,9 @@ async function mapDraw(){if(!MP.m)return;MP.lay.clearLayers();
  if(pts.length&&MP.key!==tag){MP.key=tag;MP.m.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16})}}
 var R_=R;R=function(){R_();try{mapMount()}catch(e){}};
 try{if(/[?&]register=1/.test(location.search)&&!INAPP){S.lr="fleet";S.mode="up"}}catch(e){}
-if(sb)boot();else{S.ready=true;R()}
+if(sb)boot().catch(function(e){S.ready=true;S.role=null;R()});else{S.ready=true;R()}
+/* never leave a blank screen: if loading stalls, show the login */
+setTimeout(function(){if(!S.ready){S.ready=true;S.role=null;R()}},8000);
+window.addEventListener("error",function(){if(!S.ready){S.ready=true;try{R()}catch(e){}}});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 </script></body></html>

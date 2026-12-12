@@ -1,8 +1,16 @@
-const C = "shl-v13";
-const FILES = ["./", "index.html", "admin.html", "manifest.webmanifest", "assets/logo.png", "assets/logo-trim.png", "assets/hex-t.png", "assets/hex.png", "assets/wordmark.png", "assets/icon-192.png", "assets/icon-512.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+/* SmartyHub Logistics service worker: always loads fresh pages from the network, uses the saved copy only when offline. */
+const CACHE = "shl-v3";
+self.addEventListener("install", (e) => { self.skipWaiting(); });
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET" || !r.url.startsWith(self.location.origin)) return;
+  e.respondWith(
+    fetch(r).then((res) => {
+      if (res && res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
+      return res;
+    }).catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("app.html") : undefined)))
+  );
 });
