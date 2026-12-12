@@ -66,7 +66,9 @@ body.wide{max-width:1000px;padding-bottom:24px}
 .pl{padding:10px 14px;border-top:1px solid var(--br)}
 .dr{position:fixed;inset:0 auto 0 0;width:250px;background:#150a2b;z-index:40;padding:16px 10px;display:none;flex-direction:column;gap:2px;overflow:auto}.dr.on{display:flex}.dr button{text-align:left;padding:12px;border-radius:10px;font-weight:600;color:#d9c5ff}.dr button.a{background:rgba(154,71,255,.25);color:#fff}
 .sc{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:39;display:none}.sc.on{display:block}
-</style></head><body><div id="app"></div>
+.map.real{background:#e8e4dc}.map.real:after{display:none}.map.real .top{z-index:1000;pointer-events:none}.leaflet-container{font:inherit}.mapbtn{position:absolute;right:12px;bottom:12px;z-index:1000;background:#fff;color:#111;border:0;border-radius:12px;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}.mpin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}</style></head><body><div id="app"></div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -198,11 +200,11 @@ return h+'</div>'}
 async function shareSel(id){var v=document.getElementById("as-"+id).value;if(!v)return toast("Pick a rider first");var o=od(id),x=await sb.rpc("assign_delivery",{p_id:id,p_rider:v});if(E(x))return;window.open(wa(rd(v).phone,msg(o)),"_blank");await refresh(true);R()}
 function list(a,m,e){return a.length?a.map(function(o){return ocard(o,m)}).join(""):'<div class="empty">'+e+'</div>'}
 function chips(arr,all,fn,lab){return '<div class="chips">'+all.map(function(k){return '<button class="chip '+(arr.indexOf(k)>-1?"a":"")+'" onclick="'+fn+"('"+k+"')\">"+(lab?lab(k):k)+'</button>'}).join("")+'</div>'}
-function mapTop(r){return '<div class="map"><div class="top"><span class="fab">'+ic("user",16)+' '+r.name.split(" ")[0]+'</span><span class="fab">'+N(S.orders.filter(function(o){return o.rider===r.id&&o.st==="delivered"}).reduce(function(a,o){return a+o.fee},0))+'</span></div></div>'}
+function mapTop(r){return '<div class="map real" id="mapslot"><div class="top"><span class="fab">'+ic("user",16)+' '+r.name.split(" ")[0]+'</span><span class="fab">'+N(S.orders.filter(function(o){return o.rider===r.id&&o.st==="delivered"}).reduce(function(a,o){return a+o.fee},0))+'</span></div></div>'}
 function rview(){var r=rd(S.me),f=fl(r.fleet),h="",feed=feedOf(r),act=S.orders.filter(function(o){return o.rider===r.id&&(o.st==="assigned"||o.st==="picked")}),dn=S.orders.filter(function(o){return o.rider===r.id&&o.st==="delivered"}),g=dn.reduce(function(a,o){return a+o.fee},0);
 if(S.tab==="home"){h=mapTop(r)+'<div class="sheet"><button class="go '+(r.on?"on":"")+'" onclick="togOnline()">'+(r.on?"ONLINE":"GO")+'</button><div class="sub" style="text-align:center">'+(r.on?"Looking for deliveries in your zones":"You are offline")+' · '+f.name+'</div>'+(r.bank||!/independent/i.test(f.name)?"":'<button class="o" style="width:100%;text-align:left;border-color:var(--warn)" onclick="go(\'me\')"><b>Add your bank details</b><div class="sub">You need them to get paid for deliveries.</div></button>')+'<div class="stats"><div><b>'+dn.length+'</b><span class="sub">Done</span></div><div><b>'+N(g)+'</b><span class="sub">Earned</span></div><div><b>'+act.length+'</b><span class="sub">Active</span></div></div>'+(r.on&&feed[0]?'<h3 style="margin-bottom:8px">New request</h3>'+ocard(feed[0],"accept"):'<div class="empty">'+(r.on?"No requests right now.":"Go online to receive requests.")+'</div>')+'</div>'}
 if(S.tab==="feed")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Requests ('+feed.length+')</h2>'+(r.on?list(feed,"accept","No orders right now. New requests appear here by themselves. Check your delivery areas in Account."):'<div class="empty">Go online to see requests.</div>')+'</div>';
-if(S.tab==="active")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Active deliveries</h2>'+list(act,"active","No active deliveries.")+'</div>';
+if(S.tab==="active")h=(act.length?'<div class="map real" id="mapslot" style="height:260px"></div>':'')+'<div class="sheet" style="margin-top:0;border-radius:0"><h2>Active deliveries</h2>'+list(act,"active","No active deliveries.")+'</div>';
 if(S.tab==="earn")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>Earnings</h2><div class="stats" style="grid-template-columns:1fr 1fr"><div><b>'+N(g)+'</b><span class="sub">Delivery fees</span></div><div><b>'+(/independent/i.test(f.name)?'You':'Company')+'</b><span class="sub">'+(/independent/i.test(f.name)?'Paid to your account':'Paid to '+f.name)+'</span></div></div>'+list(dn,"info","No completed deliveries yet.")+'</div>';
 if(S.tab==="me")h='<div class="sheet" style="margin-top:0;border-radius:0"><h2>'+r.name+'</h2><div class="sub" style="margin-bottom:14px">'+(r.no?'Rider No. <b>'+r.no+'</b> · ':'')+r.phone+' · '+f.name+'</div>'+(/independent/i.test(f.name)?'<h3>Payout account</h3>'+bankForm(r.bank)+'<button class="btn" onclick="saveBank()">Save payout account</button>':'<div class="cred"><b>Paid through '+f.name+'</b><div class="sub">Your company receives the delivery fees and pays you directly.</div></div>')+'<h3 style="margin-top:16px">Categories</h3><p class="sub">Choose the categories you deliver first, then pick your areas.</p>'+chips(r.cats,f.cats,"tc",function(k){return CAT[k].n})+'<h3 style="margin-top:16px">Delivery areas</h3><p class="sub">Pick the areas you ride in. Leave all off to see every area.</p>'+zacc(r.zones,S.zones)+'<button class="btn s" onclick="out()">Log out</button></div>';
 return h}
@@ -263,6 +265,40 @@ a.innerHTML=h+(S.toast?'<div class="toast">'+S.toast+'</div>':"");return}
 if(S.role==="rider"){var rr=rd(S.me),n=feedOf(rr).length,ac=S.orders.filter(function(o){return o.rider===rr.id&&(o.st==="assigned"||o.st==="picked")}).length;T=[["home","home","Home",0],["feed","inbox","Requests",rr.on?n:0],["active","bike","Active",ac],["earn","wallet","Earnings",0],["me","user","Profile",0]];body=rview()}
 else{document.body.classList.add("wide");a.innerHTML=fhead()+fview()+fdrawer(FT)+(S.toast?'<div class="toast">'+S.toast+'</div>':"");return}
 a.innerHTML=body+'<nav>'+T.map(function(t){return '<button class="'+(S.tab===t[0]?"a":"")+'" onclick="go(\''+t[0]+'\')"><i>'+ic(t[1])+'</i>'+t[2]+(t[3]?'<span class="bd">'+t[3]+'</span>':"")+'</button>'}).join("")+'</nav>'+(S.toast?'<div class="toast">'+S.toast+'</div>':"")}
+
+/* ---------- live map: Leaflet + OpenStreetMap (free), rider GPS, pickup and drop pins, route line ---------- */
+var MP={m:null,el:null,lay:null,pos:null,wid:null,key:"",geo:{},q:Promise.resolve(),fit:false};
+try{MP.geo=JSON.parse(localStorage.getItem("sh-geo")||"{}")}catch(e){}
+function geoSave(){try{localStorage.setItem("sh-geo",JSON.stringify(MP.geo))}catch(e){}}
+function nom(q){return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ng&viewbox=2.6,6.9,4.5,6.2&bounded=1&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){return a&&a[0]?[+a[0].lat,+a[0].lon]:null}).catch(function(){return null})}
+/* Nominatim allows 1 request a second, so lookups wait in a line and every answer is remembered on the phone */
+function geocode(addr,zone){var key=(addr||"")+"|"+(zone||"");if(MP.geo[key]!==undefined)return Promise.resolve(MP.geo[key]);
+ var base=String(addr||"").replace(/\(.*?\)/g,"").replace(/Area:\s*/i,"").replace(/\(full address.*$/i,"").trim(),parts=base.split(",").map(function(x){return x.trim()}).filter(Boolean),z=String(zone||"").split(" \u2014 ").reverse().join(", ");
+ var tries=[base+", Lagos",parts.slice(1).join(", ")+", Lagos",z+", Lagos"].filter(function(t){return t.length>8});
+ MP.q=MP.q.then(function(){return tries.reduce(function(p,t){return p.then(function(f){if(f)return f;return new Promise(function(ok){setTimeout(ok,1100)}).then(function(){return nom(t)})})},Promise.resolve(null))}).then(function(f){MP.geo[key]=f;geoSave();return f});
+ return MP.q}
+function pinIcon(c){return L.divIcon({className:"",html:'<div class="mpin" style="background:'+c+'"></div>',iconSize:[26,26],iconAnchor:[13,26]})}
+function mapMount(){var s=document.getElementById("mapslot");if(!s||typeof L==="undefined"||S.role!=="rider")return;
+ if(!MP.el){MP.el=document.createElement("div");MP.el.style.cssText="position:absolute;inset:0"}
+ s.insertBefore(MP.el,s.firstChild);
+ if(!MP.m){MP.m=L.map(MP.el,{zoomControl:false}).setView([6.5244,3.3792],12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"\u00a9 OpenStreetMap"}).addTo(MP.m);MP.lay=L.layerGroup().addTo(MP.m);
+  if(navigator.geolocation)MP.wid=navigator.geolocation.watchPosition(function(p){var first=!MP.pos;MP.pos=[p.coords.latitude,p.coords.longitude];if(first&&!actOrder())MP.m.setView(MP.pos,15);mapDraw()},function(){},{enableHighAccuracy:true,maximumAge:10000})}
+ var b=document.createElement("button");b.className="mapbtn";b.textContent="My location";b.onclick=function(){if(MP.pos)MP.m.setView(MP.pos,16);else toast("Allow location to see yourself on the map")};s.appendChild(b);
+ setTimeout(function(){MP.m.invalidateSize();mapDraw()},60)}
+function actOrder(){var r=rd(S.me);return r&&S.orders.filter(function(o){return o.rider===r.id&&(o.st==="assigned"||o.st==="picked")})[0]}
+async function mapDraw(){if(!MP.m)return;MP.lay.clearLayers();
+ if(MP.pos)L.circleMarker(MP.pos,{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(MP.lay);
+ var o=actOrder();if(!o)return;var tag=o.id+o.st+(MP.pos?"1":"0");
+ var pu=await geocode(o.from,o.zone),dr=await geocode(o.to,o.zone);if(!MP.m||!actOrder()||actOrder().id!==o.id)return;
+ MP.lay.clearLayers();if(MP.pos)L.circleMarker(MP.pos,{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(MP.lay);
+ if(pu)L.marker(pu,{icon:pinIcon("#7b0dfd")}).addTo(MP.lay).bindTooltip("Pickup");
+ if(dr)L.marker(dr,{icon:pinIcon("#16a34a")}).addTo(MP.lay).bindTooltip("Drop-off");
+ var a=o.st==="assigned"?pu:dr,from=MP.pos||(o.st==="assigned"?null:pu),pts=[pu,dr,MP.pos].filter(Boolean);
+ if(from&&a){try{var j=await (await fetch("https://router.project-osrm.org/route/v1/driving/"+from[1]+","+from[0]+";"+a[1]+","+a[0]+"?overview=full&geometries=geojson")).json();
+   if(j.routes&&j.routes[0]){var ll=j.routes[0].geometry.coordinates.map(function(c){return[c[1],c[0]]});L.polyline(ll,{color:"#7b0dfd",weight:5,opacity:.85}).addTo(MP.lay)}}catch(e){}}
+ if(pts.length&&MP.key!==tag){MP.key=tag;MP.m.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16})}}
+var R_=R;R=function(){R_();try{mapMount()}catch(e){}};
 if(sb)boot();else{S.ready=true;R()}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 </script></body></html>
