@@ -81,9 +81,12 @@ var BKT=0;
 function bkStatus(t,c){var e=document.getElementById("bs");if(e){e.textContent=t;e.style.color=c||""}}
 async function verifyBank(){var c=$("bk"),n=($("ba")||"").replace(/\D/g,""),nm=document.getElementById("bn");if(!nm)return;nm.value="";
  if(!c||n.length!==10){bkStatus("");return}
- bkStatus("Checking your account…");var tk=++BKT;
+ bkStatus("Checking your account…");var tk=++BKT;nm.readOnly=true;
  var z=await sb.functions.invoke("bank-verify",{body:{code:c,number:n}});if(tk!==BKT)return;
- if(z.error||!z.data||!z.data.account_name){bkStatus(await fnErr(z,"Could not check this account"),"#e5484d");return}
+ if(z.error||!z.data||!z.data.account_name){var em=z.error?await fnErr(z,""):"";
+  if(/could not find/i.test(em)){bkStatus(em,"#e5484d");return}
+  /* the check service is not reachable or not switched on yet: let the person type the name, Paystack checks it again at payout */
+  nm.readOnly=false;var st=z.error&&z.error.context&&z.error.context.status;bkStatus((em||"The bank check is not available right now")+(st?" (error "+st+")":"")+". Type the account name exactly as it is on your account.","#e8590c");return}
  nm.value=z.data.account_name;bkStatus("Verified: "+z.data.account_name,"#16a34a")}
 document.addEventListener("change",function(e){if(e.target&&(e.target.id==="bk"||e.target.id==="ba"))verifyBank()});
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="ba"&&e.target.value.replace(/\D/g,"").length===10)verifyBank();else if(e.target&&e.target.id==="ba"){var nm=document.getElementById("bn");if(nm)nm.value="";bkStatus("")}});
