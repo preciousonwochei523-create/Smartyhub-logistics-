@@ -92,12 +92,16 @@ async function boot(){
  S.fleets=f.map(function(x){return{id:x.id,name:x.name,comm:+x.commission_pct,cats:(x.categories||[]).map(function(c){return CMAP[c]})}});
  if(!S.tab)S.tab="home";
  await refresh(true);S.ready=true;R();listen()}
+/* every open order this rider is allowed to take, including older ones: the live table plus a direct lookup */
+async function openFeed(){var a=[];try{var oo=await sb.from("open_orders").select("*");a=(oo.data||[]).map(mapO)}catch(e){}
+ try{var rf=await sb.rpc("rider_feed");if(!rf.error)(rf.data||[]).forEach(function(d){var m=mapO(d);if(!a.some(function(x){return x.id===m.id}))a.push(m)})}catch(e){}
+ return a}
 async function refresh(first){
  var s=(await sb.auth.getSession()).data.session;if(!s)return;
  var old=S.orders.filter(function(o){return o.st==="open"&&!o.rider}).map(function(o){return o.id});
  var q=await Promise.all([sb.from("deliveries").select("*").order("created_at",{ascending:false}).limit(200),sb.from("riders").select("*"),sb.from("zones").select("name").order("name")]);
  if(q[0].error)return;
- S.orders=(q[0].data||[]).map(mapD);if(S.role==="rider"){var oo=await sb.from("open_orders").select("*");S.orders=S.orders.concat((oo.data||[]).map(mapO))}S.zones=(q[2].data||[]).map(function(z){return z.name});ZONES=S.zones;
+ S.orders=(q[0].data||[]).map(mapD);if(S.role==="rider"){S.orders=S.orders.concat(await openFeed())}S.zones=(q[2].data||[]).map(function(z){return z.name});ZONES=S.zones;
  S.riders=(q[1].data||[]).map(function(r){return{no:r.rider_no||r.rider_number||r.code||"",id:r.id,uid:r.user_id,name:r.name,phone:r.phone,fleet:r.fleet_id,on:r.online,zones:r.zones||[],approved:r.approved!==false,cats:(r.categories||[]).map(function(c){return CMAP[c]})}});
  if(S.role==="rider"){var me=S.riders.find(function(r){return r.uid===s.user.id});S.me=me&&me.id;var b=(await sb.rpc("rider_my_bank")).data;if(me&&b&&b[0])me.bank={code:b[0].bank_code,bank:b[0].bank_name,no:b[0].account_number,name:b[0].account_name}}
  else{S.me=S.fleets[0]&&S.fleets[0].id;var fbq=await sb.from("fleet_bank").select("*");var fx=(fbq.data||[])[0];S.fb=fx?{code:fx.bank_code,bank:fx.bank_name,no:fx.account_number,name:fx.account_name}:null}
@@ -106,7 +110,7 @@ async function refresh(first){
   if(mr&&(!mr.zones.length||!mr.cats.length)){S.dfl=1;if(!mr.zones.length)mr.zones=S.zones.slice();
    if(!mr.cats.length){var fc=(S.fleets[0]&&S.fleets[0].cats||[]).filter(Boolean);mr.cats=fc.length?fc.slice():Object.keys(CREV)}
    var pf=await sb.rpc("rider_set_prefs",{p_online:mr.on,p_zones:mr.zones,p_cats:mr.cats.map(function(c){return CREV[c]})});
-   if(!pf.error){var oo2=await sb.from("open_orders").select("*");S.orders=S.orders.filter(function(o){return o.st!=="open"||o.rider}).concat((oo2.data||[]).map(mapO))}}}
+   if(!pf.error){S.orders=S.orders.filter(function(o){return o.st!=="open"||o.rider}).concat(await openFeed())}}}
  if(S.role==="rider"){sndBar();updateRing(rd(S.me)&&rd(S.me).on?S.orders.filter(function(o){return o.st==="open"&&!o.rider}).map(function(o){return o.id}):[])}
  if(first)return;
  var fresh=S.orders.filter(function(o){return o.st==="open"&&!o.rider&&old.indexOf(o.id)<0}).length;
