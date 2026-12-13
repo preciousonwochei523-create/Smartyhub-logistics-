@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.smartyhublogistics.twa",
+        "sha256_cert_fingerprints": ["21:D6:54:C7:3C:F8:C3:FD:F6:67:61:CD:0A:63:7E:51:88:01:2A:EE:43:55:80:8E:03:61:70:BE:86:65:36:CC"]
+      }
+    }]
