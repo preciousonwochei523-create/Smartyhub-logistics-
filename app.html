@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0618;--card:#171029;--tx:#f1ecfc;--mut:#a79bc8;--br:#2b1f4a;--pri:#9a47ff;--map:#1a1230;--road:#271b45}}
 :root[data-theme=dark]{--bg:#0b0618;--card:#171029;--tx:#f1ecfc;--mut:#a79bc8;--br:#2b1f4a;--pri:#9a47ff;--map:#1a1230;--road:#271b45}
 *{box-sizing:border-box;margin:0}html,body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+body{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}html.fixz body,html.fixz .login{min-height:calc(100vh / var(--z,1))}html.fixz .zdr .zp{max-height:calc(55vh / var(--z,1))}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .map{height:250px;position:relative;background:var(--map);background-image:linear-gradient(var(--road) 6px,transparent 6px),linear-gradient(90deg,var(--road) 6px,transparent 6px);background-size:90px 70px,110px 90px;background-position:12px 20px,30px 0;overflow:hidden}
@@ -83,11 +83,11 @@ async function verifyBank(){var c=$("bk"),n=($("ba")||"").replace(/\D/g,""),nm=d
  if(!c||n.length!==10){bkStatus("");return}
  bkStatus("Checking your account…");var tk=++BKT;nm.readOnly=true;
  var z=await sb.functions.invoke("bank-verify",{body:{code:c,number:n}});if(tk!==BKT)return;
- if(z.data&&z.data.test_mode){nm.readOnly=false;bkStatus("Test mode: Paystack cannot look up this account. Type the account name exactly as it is on your account. Live mode will check it automatically.","#e8590c");return}
+ if(z.data&&z.data.test_mode){nm.readOnly=false;nm.placeholder="Type the account name";bkStatus("Test mode: Paystack cannot look up this account. Type the account name exactly as it is on your account. Live mode will check it automatically.","#e8590c");return}
  if(z.error||!z.data||!z.data.account_name){var em=z.error?await fnErr(z,""):"";
   if(/could not find/i.test(em)){bkStatus(em,"#e5484d");return}
   /* the check service is not reachable or not switched on yet: let the person type the name, Paystack checks it again at payout */
-  nm.readOnly=false;var st=z.error&&z.error.context&&z.error.context.status;bkStatus((em||"The bank check is not available right now")+(st?" (error "+st+")":"")+". Type the account name exactly as it is on your account.","#e8590c");return}
+  nm.readOnly=false;nm.placeholder="Type the account name";var st=z.error&&z.error.context&&z.error.context.status;bkStatus((em||"The bank check is not available right now")+(st?" (error "+st+")":"")+". Type the account name exactly as it is on your account.","#e8590c");return}
  nm.value=z.data.account_name;bkStatus("Verified: "+z.data.account_name,"#16a34a")}
 document.addEventListener("change",function(e){if(e.target&&(e.target.id==="bk"||e.target.id==="ba"))verifyBank()});
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="ba"&&e.target.value.replace(/\D/g,"").length===10)verifyBank();else if(e.target&&e.target.id==="ba"){var nm=document.getElementById("bn");if(nm)nm.value="";bkStatus("")}});
@@ -99,7 +99,7 @@ var CFG=window.SHL||{},sb=window.supabase&&CFG.key&&CFG.key.indexOf("PASTE")<0?s
 var INAPP=(function(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true||String(document.referrer).indexOf("android-app://")===0}catch(e){return false}})();
 if(!INAPP){location.replace("partner.html"+location.search)}
 /* If the phone browser is stuck on "Desktop site", the app would show as a tiny narrow column. Scale it back to a normal phone screen. */
-try{if(INAPP){var sw0=Math.min(screen.width,screen.height);if(sw0<700&&innerWidth>sw0*1.4){document.documentElement.style.zoom=innerWidth/sw0;document.documentElement.className+=" fixz"}}}catch(e){}
+try{if(INAPP){var sw0=Math.min(screen.width,screen.height);if(sw0<700&&innerWidth>sw0*1.4){var zz=innerWidth/sw0;document.documentElement.style.zoom=zz;document.documentElement.style.setProperty("--z",zz);document.documentElement.className+=" fixz"}}}catch(e){}
 function thm(){var t=document.documentElement.getAttribute("data-theme");return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
 function togThm(){var v=thm()==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",v);try{localStorage.setItem("shl-theme",v)}catch(e){}R()}
 function thmBtn(c){return '<button class="thm '+(c||"")+'" onclick="togThm()">'+(thm()==="dark"?"Light mode":"Dark mode")+'</button>'}
