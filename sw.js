@@ -1,5 +1,5 @@
 /* SmartyHub Logistics service worker: always loads fresh pages from the network, uses the saved copy only when offline. */
-const CACHE = "shl-v3";
+const CACHE = "shl-v4";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -13,4 +13,20 @@ self.addEventListener("fetch", (e) => {
       return res;
     }).catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("app.html") : undefined)))
   );
+});
+
+/* ---- notifications to the phone's tray (new delivery requests) ---- */
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "SmartyHub Logistics", {
+    body: d.body || "You have a new request", icon: "assets/icon-192.png", badge: "assets/icon-192.png",
+    tag: "newjob", renotify: true, vibrate: [300, 150, 300, 150, 300], requireInteraction: true, data: { url: "app.html" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow((e.notification.data && e.notification.data.url) || "app.html");
+  }));
 });
