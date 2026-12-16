@@ -1,5 +1,5 @@
 /* SmartyHub Logistics service worker: always loads fresh pages from the network, uses the saved copy only when offline. */
-const CACHE = "shl-v4";
+const CACHE = "shl-v5";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -18,6 +18,7 @@ self.addEventListener("fetch", (e) => {
 /* ---- notifications to the phone's tray (new delivery requests) ---- */
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  try{ if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(1); }catch(x){}
   e.waitUntil(self.registration.showNotification(d.title || "SmartyHub Logistics", {
     body: d.body || "You have a new request", icon: "assets/icon-192.png", badge: "assets/icon-192.png",
     tag: "newjob", renotify: true, vibrate: [300, 150, 300, 150, 300], requireInteraction: true, data: { url: "app.html" },
